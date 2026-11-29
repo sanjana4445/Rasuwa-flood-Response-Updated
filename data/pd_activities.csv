@@ -1,0 +1,20 @@
+output,activity,planned,unit,related_codes
+W1 Leadership & coordination,Cluster coordination at district and Palika level,4,events,
+W1 Leadership & coordination,Field mobilization for need and damage assessment,4,field missions (4 Palikas x 4 people x 5 days),
+W2 Water Supply,"Installation of 5,000-L HDPE water tanks with plumbing at holding centres / community settings",4,tanks (1 per Palika),EW2.1
+W2 Water Supply,"30 days water trucking (60,000 L/day) for drinking and cooking",4,Palikas,EW1.1
+W2 Water Supply,"Pipes, fittings and local plumbers for quick fixes to restore water supply, incl. mobile water treatment",12,schemes,"WR1.2, EW1.4"
+W2 Water Supply,"Technicians, trained volunteers and experts for water-quality testing",20,person-days,EW6
+W2 Water Supply,Assistance for distributing WASH supplies at holding centres and critical community settings,4,Palikas,"HS1, EW3, EW4"
+W2 Water Supply,Water-quality testing and monitoring,4,Palikas,"EW6, EW5"
+W3 Sanitation,"New installation, repair and maintenance of damaged latrines and bathing spaces",80,latrines / bathing spaces,"ES1, ES2, ES4"
+W3 Sanitation,Covered waste bins at household level,80,households,EN1
+W3 Sanitation,Sodium hypochlorite and sprayers for fumigating open defecation and waste points,12,locations,"EN2, EN3"
+W3 Sanitation,Decommissioning of temporary latrines and bathing shelters,12,structures,ES1
+W4 WASH in schools / TLC / CFS / HCF,"Hygiene promotion campaigns for children in schools, camps and TLCs",60,events,HP1
+W4 WASH in schools / TLC / CFS / HCF,"Safe, functional water supply in HCFs, TLCs, CFS and schools",12,facilities,"EW2, WR1"
+W4 WASH in schools / TLC / CFS / HCF,"Temporary latrines with handwashing in schools, TLCs, CFS and HCFs",12,facilities,"ES1, ES3"
+W5 Hygiene promotion,Door-to-door / mass SBC activities with IEC materials,1500,people,"HP1, HP2"
+W5 Hygiene promotion,"Interpersonal hygiene sessions in camps (children, lactating and pregnant women, older people)",1500,people,HP1
+W5 Hygiene promotion,Develop and disseminate IEC materials and media messaging on outbreak prevention,1,package,HP2
+W6 Logistics & human resources,"WASH Emergency Coordinator, WASH Engineer, 4 Sub-engineers, 4 Water-quality & chlorination technicians, Information Management Officer, 4 Social Mobilizers",15,trained staff mobilized,

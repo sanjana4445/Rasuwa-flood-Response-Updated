@@ -8,7 +8,9 @@ Streamlit dashboard that tracks **weekly WASH progress against targets** and **p
 |---|---|
 | `app.py` | The dashboard |
 | `data/rasuwa_5w.xlsx` | The 5W Data Entry workbook the dashboard reads (replace it to update the numbers – keep the same file name) |
-| `data/targets.csv` | Weekly indicator targets (W2–W5) and how each is calculated |
+| `data/targets.csv` | PD indicator targets (W1–W6), how each is calculated; partner-reported ones have an `achieved_manual` column |
+| `data/project_info.json` | Project facts from the PD (title, partner, period, Palikas, objective, approach) |
+| `data/pd_activities.csv` | PD workplan activities with planned quantities |
 | `data/indicator_reference.csv` | Nepal WASH Activity & Indicator Reference (25 Sep 2026): codes, standard indicators, units |
 | `requirements.txt` | Python packages |
 | `.streamlit/config.toml` | Theme |

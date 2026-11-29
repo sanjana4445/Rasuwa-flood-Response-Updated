@@ -1,7 +1,11 @@
-code,output,indicator,target,how
-W2,W2 Water Supply,People with water access,8000,"Water area (EW1–EW6, WR1–WR3): emergency water, tanks, household water treatment & storage, chlorination, water supply works. Water-quality testing counts only where E. coli was not found, or the site has been chlorinated since"
-W3S,W3 Sanitation,People with sanitation access,10600,"Sanitation area (ES1–ES5, EN1–EN3): toilets, latrines, handwashing, bathing, desludging, solid waste, drainage, vector control"
-W3M,W3 Sanitation,Women and girls reached with MHM,2120,"Women + girls from hygiene promotion (HP1) and hygiene / MHM kit distribution (HS1.1, HS1.2 – kits contain sanitary pads)"
-W4,W4 WASH in Schools/TLC,Children with WASH in schools/TLC/HCFs,4250,All children (girls + boys) reached through CFS and other activities
-W5H,W5 Hygiene,Hygiene promotion reach,10600,"Hygiene area (HS1, HP1, HP2) + household water treatment EW3 (filter, Piyush) – promotion is done during distributions"
-W5S,W5 Hygiene,People reached with WASH supplies,4250,"Hygiene supplies HS1 + household water treatment EW3 (filter, Piyush) + household water storage EW4 (bucket, jerrycan) – one person is never counted twice"
+code,output,indicator,target,how,source,achieved_manual
+W2,W2 Water Supply,People with water access,8000,"Water area (EW1–EW6, WR1–WR3): emergency water, tanks, household water treatment & storage, chlorination, water supply works. Water-quality testing counts only where E. coli was not found, or the site has been chlorinated since",5W,
+W3S,W3 Sanitation,People with sanitation access,10600,"Sanitation area (ES1–ES5, EN1–EN3): toilets, latrines, handwashing, bathing, desludging, solid waste, drainage, vector control",5W,
+W3M,W3 Sanitation,Women and girls reached with MHM,2120,"Women + girls from hygiene promotion (HP1) and hygiene / MHM kit distribution (HS1.1, HS1.2 – kits contain sanitary pads)",5W,
+W4,W4 WASH in Schools/TLC,Children with WASH in schools/TLC/HCFs,4250,All children (girls + boys) reached through CFS and other activities,5W,
+W5H,W5 Hygiene,Hygiene promotion reach,10600,"Hygiene area (HS1, HP1, HP2) + household water treatment EW3 (filter, Piyush) – promotion is done during distributions",5W,
+W5S,W5 Hygiene,People reached with WASH supplies,4250,"Hygiene supplies HS1 + household water treatment EW3 (filter, Piyush) + household water storage EW4 (bucket, jerrycan) – one person is never counted twice",5W,
+W1C,W1 Leadership & coordination,Cluster coordination meetings at district and Palika level,4,Reported by the partner (not in the 5W sheet),manual,
+W1F,W1 Leadership & coordination,Field missions for need and damage assessment,4,Reported by the partner (not in the 5W sheet),manual,
+W5F,W5 Hygiene,Community feedback and accountability mechanisms at holding / community centres,5,Reported by the partner (not in the 5W sheet),manual,
+W6,W6 Logistics & HR,Trained human resources mobilized,15,Reported by the partner (not in the 5W sheet),manual,

@@ -364,6 +364,8 @@ def indicator_value(d: pd.DataFrame, code: str) -> float:
 tg_path = Path(__file__).parent / "data" / "targets.csv"
 targets = pd.read_csv(tg_path) if tg_path.exists() else pd.DataFrame(columns=["code", "output", "indicator", "target", "how"])
 
+
+
 from zoneinfo import ZoneInfo
 today = _dt.datetime.now(ZoneInfo("Asia/Kathmandu")).date()
 last_fri = today - _dt.timedelta(days=(today.weekday() - 4) % 7)   # reporting weeks run Friday to Friday
@@ -372,6 +374,35 @@ default_week = (last_fri - _dt.timedelta(days=7), last_fri)
 st.title("Rasuwa Flood Response – UNICEF WASH Nepal")
 st.caption("Key activities implemented and progress achieved · calculated from the 5W Data Entry sheet")
 
+import json as _json
+_pi_path = Path(__file__).parent / "data" / "project_info.json"
+PI = _json.loads(_pi_path.read_text()) if _pi_path.exists() else {}
+if PI:
+    p_start, p_end = pd.Timestamp(PI["start"]).date(), pd.Timestamp(PI["end"]).date()
+    total_days = (p_end - p_start).days + 1
+    done_days = min(max((today - p_start).days + 1, 0), total_days)
+    time_pct = done_days / total_days * 100
+    st.markdown(f"""
+<div class="about">
+ <div class="about-title">{PI['title']}</div>
+ <div class="about-grid">
+  <div><span>Implementing partner</span><b>{PI['partner']}</b></div>
+  <div><span>Supported by</span><b>{PI['donor']}</b></div>
+  <div><span>Project period</span><b>{p_start:%d %b %Y} – {p_end:%d %b %Y}</b></div>
+  <div><span>Location</span><b>{PI['district']} · {', '.join(PI['palikas'])}</b></div>
+ </div>
+ <div class="time">
+  <div class="time-l">Time elapsed: <b>{done_days} of {total_days} days ({time_pct:.0f}%)</b> · {max(total_days - done_days, 0)} days left</div>
+  <div class="tbar"><div style="width:{time_pct:.0f}%"></div></div>
+ </div>
+</div>""", unsafe_allow_html=True)
+    with st.expander("About this response – objective and approach"):
+        st.markdown(f"**Objective:** {PI['objective']}")
+        st.markdown("**How we respond:**\n" + "\n".join(f"- {x}" for x in PI["approach"]))
+        st.caption(f"Source: {PI['pd_reference']}. Aamachhodingmo is listed as Parbati Kunda in the PD.")
+else:
+    time_pct = None
+
 wk = st.date_input("Reporting week (by activity start date)", value=default_week, format="DD/MM/YYYY")
 wk_start, wk_end = (wk if isinstance(wk, (list, tuple)) and len(wk) == 2 else default_week)
 in_week = df["start"].between(pd.Timestamp(wk_start), pd.Timestamp(wk_end))
@@ -379,6 +410,11 @@ week_label = f"This week ({wk_start:%d %b} – {wk_end:%d %b})"
 
 OUT_COLORS = {"W2": ("#E4E0F0", "#1F6E9C"), "W3S": ("#E9E9E9", "#9C6B00"), "W3M": ("#E9E9E9", "#9C6B00"),
               "W4": ("#CFE8F3", "#6B3FA0"), "W5H": ("#D5EEDD", "#2E7D4F"), "W5S": ("#D5EEDD", "#2E7D4F")}
+if "source" not in targets:
+    targets["source"] = "5W"
+manual_t = targets[targets["source"] == "manual"]
+targets = targets[targets["source"] != "manual"].reset_index(drop=True)
+mark = f'<div class="mark" style="left:{time_pct:.0f}%" title="Time elapsed"></div>' if time_pct is not None else ""
 rows, export = [], []
 for _, t in targets.iterrows():
     cum = indicator_value(df, t["code"])
@@ -390,7 +426,7 @@ for _, t in targets.iterrows():
         f'<tr style="background:{bg}"><td style="color:{fg};font-weight:700">{t["output"]}</td>'
         f'<td style="font-weight:600">{t["indicator"]}</td><td class="r">{int(t["target"]):,}</td>'
         f'<td class="r big">{cum:,.0f}</td><td class="r">{wkv:,.0f}</td>'
-        f'<td><div class="bar"><div style="width:{min(pct, 100):.0f}%;background:{bar_c}"></div></div>'
+        f'<td><div class="bar"><div style="width:{min(pct, 100):.0f}%;background:{bar_c}"></div>{mark}</div>'
         f'<div class="pct">{pct:.0f}%</div></td></tr>')
     export.append({"Output": t["output"], "Indicator": t["indicator"], "Target": int(t["target"]),
                    "Cumulative data": round(cum), week_label: round(wkv), "% of target": round(pct, 1)})
@@ -402,8 +438,16 @@ st.markdown("""
  table.ind td {padding:10px;border-bottom:2px solid #fff;vertical-align:middle}
  table.ind td.r, table.ind th.r {text-align:right}
  table.ind td.big {font-size:1.25rem;font-weight:800;color:#1F3864}
- .bar {background:#ffffffaa;border-radius:6px;height:12px;width:100%;min-width:90px;overflow:hidden;border:1px solid #c9c9c9}
+ .bar {position:relative;background:#ffffffaa;border-radius:6px;height:12px;width:100%;min-width:90px;overflow:hidden;border:1px solid #c9c9c9}
  .bar div {height:100%}
+ .bar .mark {position:absolute;top:-2px;width:2px;height:16px;background:#C00000}
+ .about {background:#F3F7FC;border:1px solid #DCE6F2;border-radius:12px;padding:14px 18px;margin:4px 0 14px 0}
+ .about-title {font-weight:800;color:#1F3864;font-size:1.05rem;margin-bottom:8px}
+ .about-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}
+ .about-grid span {display:block;font-size:.72rem;color:#1B7A8C;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+ .about-grid b {font-size:.92rem;color:#1F2937}
+ .time {margin-top:10px} .time-l {font-size:.85rem;color:#374151;margin-bottom:4px}
+ .tbar {background:#E5E7EB;border-radius:6px;height:8px;overflow:hidden} .tbar div {height:100%;background:#C00000}
  .pct {font-size:.8rem;font-weight:700;margin-top:2px}
  .ind-wrap {border-radius:10px;overflow-x:auto;border:1px solid #ddd}
 </style>""", unsafe_allow_html=True)
@@ -411,6 +455,15 @@ st.markdown(
     '<div class="ind-wrap"><table class="ind"><tr><th>Output</th><th>Indicator</th><th class="r">Target</th>'
     f'<th class="r">Cumulative data</th><th class="r">{week_label}</th><th style="min-width:120px">Progress</th></tr>'
     + "".join(rows) + "</table></div>", unsafe_allow_html=True)
+
+if time_pct is not None:
+    st.caption(f"The red line in each bar marks time elapsed ({time_pct:.0f}% of the project period): bars to the right of it are ahead of schedule.")
+if len(manual_t):
+    st.markdown("**Other PD indicators** (reported by the partner – not in the 5W sheet)")
+    mt = manual_t.copy()
+    mt["Achieved"] = mt["achieved_manual"].apply(lambda v: f"{float(v):,.0f}" if str(v).strip() not in ("", "nan") else "Not reported yet")
+    mt = mt.rename(columns={"output": "Output", "indicator": "Indicator", "target": "Target"})[["Output", "Indicator", "Target", "Achieved"]]
+    st.dataframe(mt, use_container_width=True, hide_index=True)
 
 exp_df = pd.DataFrame(export)
 c1, c2 = st.columns([2, 3])
@@ -454,7 +507,7 @@ for c, p in zip(cols, PALIKAS):
         f'⭐ {top_short}</div></div>', unsafe_allow_html=True)
 
 st.write("")
-tabs = st.tabs(["📊 People reached by activity", "📐 Activity indicators", "🏘️ One Palika in detail", "⚠️ Data check"])
+tabs = st.tabs(["📊 People reached by activity", "📐 Activity indicators", "📋 PD workplan", "🏘️ One Palika in detail", "⚠️ Data check"])
 
 # --------------------------------------------------------------------------- tab 1: the main view
 with tabs[0]:
@@ -528,8 +581,34 @@ with tabs[1]:
     fig.update_layout(height=380, margin=dict(t=60, b=10))
     st.plotly_chart(fig, use_container_width=True)
 
-# --------------------------------------------------------------------------- tab 3: one Palika
+# --------------------------------------------------------------------------- tab: PD workplan
 with tabs[2]:
+    wp_path = Path(__file__).parent / "data" / "pd_activities.csv"
+    if wp_path.exists():
+        wp = pd.read_csv(wp_path, dtype=str).fillna("")
+        st.markdown("Activities planned in the Programme Document for the Rasuwa flood response, with how many 5W entries "
+                    "have been recorded so far for the related activity codes.")
+
+        def n_entries(codes: str) -> str:
+            cs = [c.strip() for c in codes.split(",") if c.strip()]
+            if not cs:
+                return "Reported by partner"
+            n = int(df["code"].apply(lambda x: any(str(x).startswith(c) for c in cs)).sum())
+            return f"{n} entries" if n else "Not started in 5W"
+
+        wp["5W progress"] = wp["related_codes"].apply(n_entries)
+        wp["Planned"] = wp["planned"].astype(float).map(lambda v: f"{v:,.0f}") + " " + wp["unit"]
+        for out in wp["output"].unique():
+            st.markdown(f"**{out}**")
+            st.dataframe(wp[wp["output"] == out][["activity", "Planned", "related_codes", "5W progress"]]
+                         .rename(columns={"activity": "Activity", "related_codes": "Related activity codes"}),
+                         use_container_width=True, hide_index=True,
+                         column_config={"Activity": st.column_config.TextColumn(width="large")})
+        st.caption("Source: Programme Document NPL/PCA2023402/PD2025645 (amendment 3) and its detailed workplan budget. "
+                   "Planned quantities are from the PD; 5W progress counts entries, not quantities.")
+
+# --------------------------------------------------------------------------- tab 3: one Palika
+with tabs[3]:
     p = st.radio("Palika", PALIKAS, horizontal=True, label_visibility="collapsed")
     d = df[df["palika"] == p]
     a = mat[p][mat[p] > 0].sort_values(ascending=False)
@@ -562,7 +641,7 @@ with tabs[2]:
         st.info(f"No people reached recorded for {p} with the current filters.")
 
 # --------------------------------------------------------------------------- tab 4: data check
-with tabs[3]:
+with tabs[4]:
     st.write(f"**{n_rep} repeated entries** found in the sheet" +
              (" – they are left out of all numbers above." if drop_rep else " – currently **included** (see sidebar)."))
     iss = df_all[df_all["issue"] != ""].sort_values(["repeat", "sheet_row"], ascending=[False, True])

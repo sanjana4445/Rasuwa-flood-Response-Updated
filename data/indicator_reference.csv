@@ -1,5 +1,4 @@
 area,parent_code,parent,code,activity,indicator,unit
-WASH Area,Parent Code,Parent Activity / Aggregation Level,Activity Code,Standardized Activity,Standardized Indicator,Unit
 Water,EW1,Emergency water provision,EW1.1,Emergency water provision - Water trucking,Quantity of emergency water delivered,Litres / m³
 Water,EW1,Emergency water provision,EW1.2,Emergency water provision - Bottled/jar water,Quantity of emergency water delivered,Litres / m³
 Water,EW1,Emergency water provision,EW1.3,Emergency water provision - Temporary water distribution point,Number of temporary water distribution points established and functional,Points
