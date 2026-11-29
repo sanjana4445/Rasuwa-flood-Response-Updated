@@ -1,0 +1,59 @@
+area,parent_code,parent,code,activity,indicator,unit
+WASH Area,Parent Code,Parent Activity / Aggregation Level,Activity Code,Standardized Activity,Standardized Indicator,Unit
+Water,EW1,Emergency water provision,EW1.1,Emergency water provision - Water trucking,Quantity of emergency water delivered,Litres / m³
+Water,EW1,Emergency water provision,EW1.2,Emergency water provision - Bottled/jar water,Quantity of emergency water delivered,Litres / m³
+Water,EW1,Emergency water provision,EW1.3,Emergency water provision - Temporary water distribution point,Number of temporary water distribution points established and functional,Points
+Water,EW1,Emergency water provision,EW1.4,Emergency water provision - Mobile water treatment/purification,Number of mobile water-treatment/purification units operational,Units
+Water,EW2,Community water storage,EW2.1,Community water storage - Tank,Number of community water-storage facilities installed/rehabilitated and functional,Facilities
+Water,EW2,Community water storage,EW2.2,Community water storage - Bladder,Number of community water-storage facilities installed/rehabilitated and functional,Facilities
+Water,EW2,Community water storage,EW2.3,Community water storage - Reservoir / communal storage,Number of community water-storage facilities installed/rehabilitated and functional,Facilities
+Water,EW3,Household water treatment,EW3.1,Household water treatment - Chlorination products,Number of households receiving household water-treatment supplies,Households
+Water,EW3,Household water treatment,EW3.2,Household water treatment - Filter / purifier,Number of households receiving household water-treatment supplies,Households
+Water,EW4,Household water storage,EW4.1,Household water storage - Jerrycan,Number of households receiving suitable water-storage containers,Households
+Water,EW4,Household water storage,EW4.2,Household water storage - Bucket / container with lid,Number of households receiving suitable water-storage containers,Households
+Water,EW4,Household water storage,EW4.3,Household water storage - Other household water container,Number of households receiving suitable water-storage containers,Households
+Water,EW5,Water treatment / chlorination,EW5.1,Water treatment - System/source chlorination,Number of water systems/sources treated or chlorinated,Systems / Sources
+Water,EW5,Water treatment / chlorination,EW5.2,Water treatment - Tank chlorination,Number of water tanks chlorinated,Tanks
+Water,EW5,Water treatment / chlorination,EW5.3,Water treatment - Communal treatment,Number of communal water systems/sources treated,Systems / Sources
+Water,EW6,Water-quality monitoring,EW6.1,Water-quality monitoring - Routine water-quality testing,Number of water systems/sources tested,Systems / Sources
+Water,EW6,Water-quality monitoring,EW6.2,Water-quality monitoring - Free residual chlorine monitoring,Number of water systems/sources monitored for FRC,Systems / Sources
+Water,EW6,Water-quality monitoring,EW6.3,Water-quality monitoring - Microbiological testing,Number of water systems/sources microbiologically tested,Systems / Sources
+Water,WR1,Water supply system/source works,WR1.1,Water supply system/source - New construction,Number of water systems/sources constructed and functional,Systems / Sources
+Water,WR1,Water supply system/source works,WR1.2,Water supply system/source - Repair,Number of water systems/sources repaired and functional,Systems / Sources
+Water,WR1,Water supply system/source works,WR1.3,Water supply system/source - Rehabilitation,Number of water systems/sources rehabilitated and functional,Systems / Sources
+Water,WR1,Water supply system/source works,WR1.4,Water supply system/source - Reconstruction,Number of water systems/sources reconstructed and functional,Systems / Sources
+Water,WR1,Water supply system/source works,WR1.5,Water supply system/source - Extension / upgrade,Number of water systems/sources extended or upgraded and functional,Systems / Sources
+Water,WR1,Water supply system/source works,WR1.6,Water supply system/source - Solarization,Number of water systems solarized and functional,Systems
+Water,WR2,Water system operation & maintenance support,WR2.1,Water system operation & maintenance support,Number of water systems receiving O&M support,Systems
+Water,WR3,"Water harvesting, recharge & source resilience",WR3.1,Recharge pond construction / rehabilitation,Number of recharge ponds constructed/rehabilitated,Structures
+Water,WR3,"Water harvesting, recharge & source resilience",WR3.2,Rainwater harvesting system,Number of rainwater-harvesting systems constructed/rehabilitated,Systems
+Water,WR3,"Water harvesting, recharge & source resilience",WR3.3,Groundwater recharge,Number of groundwater-recharge structures constructed/rehabilitated,Structures
+Water,WR3,"Water harvesting, recharge & source resilience",WR3.4,Water source / catchment protection,Number of water sources/catchments receiving protection measures,Sources / Catchments
+Sanitation,ES1,Emergency / temporary sanitation,ES1.1,Emergency sanitation - Temporary toilet,Number of temporary toilets installed and functional,Facilities
+Sanitation,ES1,Emergency / temporary sanitation,ES1.2,Emergency sanitation - Portable toilet,Number of portable toilets installed and functional,Facilities
+Sanitation,ES1,Emergency / temporary sanitation,ES1.3,Emergency sanitation - Communal latrine,Number of communal emergency latrines constructed/rehabilitated and functional,Facilities
+Sanitation,ES2,Durable sanitation facilities,ES2.1,Sanitation facility - New construction,Number of sanitation facilities constructed and functional,Facilities
+Sanitation,ES2,Durable sanitation facilities,ES2.2,Sanitation facility - Repair / rehabilitation,Number of sanitation facilities repaired/rehabilitated and functional,Facilities
+Sanitation,ES2,Durable sanitation facilities,ES2.3,Sanitation facility - Reconstruction / upgrade,Number of sanitation facilities reconstructed/upgraded and functional,Facilities
+Sanitation,ES3,Handwashing facilities,ES3.1,Handwashing facility - Installation / rehabilitation,Number of handwashing facilities installed/rehabilitated and functional,Facilities
+Sanitation,ES4,Bathing facilities,ES4.1,Bathing facility - Installation / rehabilitation,Number of bathing/shower facilities installed/rehabilitated and functional,Facilities
+Sanitation,ES5,Faecal sludge management,ES5.1,Desludging / faecal sludge management,Number of sanitation facilities safely desludged or serviced,Facilities
+Sanitation,EN1,Solid waste management,EN1.1,Solid waste collection and removal,Number of communities/sites receiving solid-waste collection/removal support,Communities / Sites
+Sanitation,EN1,Solid waste management,EN1.2,Solid waste disposal support,Number of communities/sites receiving safe waste-disposal support,Communities / Sites
+Sanitation,EN2,Drainage / environmental cleaning,EN2.1,Drainage cleaning / repair,Number of communities/sites receiving drainage cleaning/repair support,Communities / Sites
+Sanitation,EN2,Drainage / environmental cleaning,EN2.2,Environmental cleaning / disinfection,Number of sites/facilities receiving environmental cleaning/disinfection,Sites / Facilities
+Sanitation,EN2,Drainage / environmental cleaning,EN2.3,Community clean-up / debris removal,Number of communities/sites receiving clean-up/debris-removal support,Communities / Sites
+Sanitation,EN3,Vector control,EN3.1,Vector control - Environmental management,Number of communities/sites receiving environmental vector-control measures,Communities / Sites
+Sanitation,EN3,Vector control,EN3.2,Vector control - Spraying / larval control,Number of communities/sites receiving spraying/larval-control measures,Communities / Sites
+Hygiene,HS1,Hygiene supplies,HS1.1,Hygiene supplies - Standard hygiene kit,Number of hygiene kits distributed,Kits
+Hygiene,HS1,Hygiene supplies,HS1.2,Hygiene supplies - MHM / dignity kit,Number of MHM/dignity kits distributed,Kits
+Hygiene,HS1,Hygiene supplies,HS1.3,Hygiene supplies - Household cleaning/hygiene package,Number of household cleaning/hygiene packages distributed,Packages
+Hygiene,HS1,Hygiene supplies,HS1.4,Hygiene supplies - Other essential hygiene items,Number of households receiving other essential hygiene items,Households
+Hygiene,HP1,Hygiene promotion / community engagement,HP1.1,Hygiene promotion - General hygiene,Number of direct hygiene-promotion sessions/activities conducted,Sessions / Activities
+Hygiene,HP1,Hygiene promotion / community engagement,HP1.2,Hygiene promotion - Handwashing,Number of direct handwashing-promotion sessions/activities conducted,Sessions / Activities
+Hygiene,HP1,Hygiene promotion / community engagement,HP1.3,Hygiene promotion - Water safety / household water treatment,Number of direct water-safety promotion sessions/activities conducted,Sessions / Activities
+Hygiene,HP1,Hygiene promotion / community engagement,HP1.4,Hygiene promotion - Cholera prevention,Number of direct cholera-prevention sessions/activities conducted,Sessions / Activities
+Hygiene,HP1,Hygiene promotion / community engagement,HP1.5,Hygiene promotion - Food hygiene,Number of direct food-hygiene sessions/activities conducted,Sessions / Activities
+Hygiene,HP1,Hygiene promotion / community engagement,HP1.6,Hygiene promotion - MHM,Number of direct MHM promotion/education sessions conducted,Sessions / Activities
+Hygiene,HP2,WASH communication materials,HP2.1,WASH communication materials - Production / distribution,Number of WASH communication materials distributed,Materials
+Other WASH,OT1,Other WASH,OT1,Other WASH activity - specify,Indicator to be agreed with WASH IMO,To be agreed

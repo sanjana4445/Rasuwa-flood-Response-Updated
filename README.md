@@ -1,0 +1,27 @@
+# Rasuwa Flood Response – UNICEF WASH Nepal Dashboard
+
+Streamlit dashboard that tracks **weekly WASH progress against targets** and **people reached by each activity, by Palika**
+(Gosaikunda, Uttargaya, Kalika, Aamachhodingmo), calculated from the 5W Data Entry sheet.
+
+## What's in this repo
+| File | What it is |
+|---|---|
+| `app.py` | The dashboard |
+| `data/rasuwa_5w.xlsx` | The 5W Data Entry workbook the dashboard reads (replace it to update the numbers – keep the same file name) |
+| `data/targets.csv` | Weekly indicator targets (W2–W5) and how each is calculated |
+| `data/indicator_reference.csv` | Nepal WASH Activity & Indicator Reference (25 Sep 2026): codes, standard indicators, units |
+| `requirements.txt` | Python packages |
+| `.streamlit/config.toml` | Theme |
+
+## How the indicators are counted
+- Activities are mapped to indicators by their reference codes (e.g. W2 water access = EW1–EW6, WR1–WR3).
+- The same families reported under several activities (same Palika, ward, place, date and number of people) count once.
+- Repeated 5W entries are left out.
+- Water-quality testing (EW6) counts only where the remarks say E. coli was not found, or the site has since been chlorinated (EW5).
+- "This week" = activity start date within the Friday-to-Friday reporting week.
+
+## Run locally
+```
+pip install -r requirements.txt
+streamlit run app.py
+```
