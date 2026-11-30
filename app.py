@@ -322,8 +322,9 @@ def indicator_rows(d: pd.DataFrame, code: str) -> pd.DataFrame:
     """Which 5W rows feed each weekly indicator – based on the reference codes."""
     d = d[d["water_ok"]]          # tested sources with E. coli (and not yet chlorinated) are not counted
     c, g = d["code"], d["group"]
-    if code == "W2":            # Water area: EW1-EW6, WR1-WR3
-        return d[g == "Water"]
+    if code == "W2":            # Water area (EW1-EW6, WR1-WR3) – but NOT household supplies:
+        # buckets/jerrycans (EW4) and Piyush/filters (EW3) count only under WASH supplies (W5)
+        return d[(g == "Water") & ~c.str.startswith(("EW3", "EW4"))]
     if code == "W3S":           # Sanitation area: ES1-ES5, EN1-EN3
         return d[g == "Sanitation"]
     if code == "W3M":           # hygiene promotion (HP1) + hygiene kits / MHM kits (HS1.1, HS1.2)
@@ -340,10 +341,8 @@ def indicator_rows(d: pd.DataFrame, code: str) -> pd.DataFrame:
 def people_for(d: pd.DataFrame, code: str) -> pd.Series:
     """Number counted per row for this indicator."""
     if code == "W3M":
-        # if Women+Men already equal the total, the girls are inside 'Women' – don't add them again
-        inside = (d["women"] + d["men"] == d["people"]) & (d["girls"] + d["boys"] > 0)
-        v = d["women"] + d["girls"].where(~inside, 0)
-        return v.clip(upper=d["people"].where(d["people"] > 0, v))
+        # MHM = women only (agreed 30 Nov 2026): e.g. 500 hygiene kits with 200 women -> 200 for MHM
+        return d["women"].clip(upper=d["people"].where(d["people"] > 0, d["women"]))
     if code == "W4":
         return (d["girls"] + d["boys"]).clip(upper=d["people"].where(d["people"] > 0, d["girls"] + d["boys"]))
     return d["people"]

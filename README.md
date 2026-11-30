@@ -16,7 +16,8 @@ Streamlit dashboard that tracks **weekly WASH progress against targets** and **p
 | `.streamlit/config.toml` | Theme |
 
 ## How the indicators are counted
-- Activities are mapped to indicators by their reference codes (e.g. W2 water access = EW1–EW6, WR1–WR3).
+- Activities are mapped to indicators by their reference codes (e.g. W2 water access = tanks, trucking, treatment, chlorination, repairs, testing; buckets/jerrycans/Piyush/filters count only under WASH supplies).
+- MHM counts women only; WASH supplies counts each person once even if they got a kit, a bucket and Piyush.
 - The same families reported under several activities (same Palika, ward, place, date and number of people) count once.
 - Repeated 5W entries are left out.
 - Water-quality testing (EW6) counts only where the remarks say E. coli was not found, or the site has since been chlorinated (EW5).
