@@ -506,21 +506,31 @@ st.markdown(
 
 if time_pct is not None:
     st.caption(f"The red line in each bar marks time elapsed ({time_pct:.0f}% of the project period): bars to the right of it are ahead of schedule.")
-# ---- Weekly cluster update table (as reported by the partner)
+# ---- Weekly cluster update table (calculated from the 5W; the csv only lists the indicator rows)
 _cw_path = Path(__file__).parent / "data" / "cluster_weekly.csv"
 _cwi_path = Path(__file__).parent / "data" / "cluster_weekly_info.json"
 if _cw_path.exists():
     cw = pd.read_csv(_cw_path, dtype={"verification": str}).fillna({"verification": ""})
     cwi = _json.loads(_cwi_path.read_text()) if _cwi_path.exists() else {}
-    as_of = cwi.get("as_of", "")
+    as_of = f"{wk_end:%d %b}"
 
     def _n(v):
         return "–" if pd.isna(v) else f"{float(v):,.0f}"
 
     CW_ORDER = ["Gosaikunda", "Aamachhodingmo", "Kalika", "Uttargaya"]   # same order as the weekly update sheet
     head1 = "".join(f'<th colspan="2" class="pal-h">{p} RM</th>' for p in CW_ORDER) + '<th colspan="2" class="pal-h tot">Rasuwa total</th>'
-    head2 = "".join(f'<th class="r">This week</th><th class="r">Cumulative<br><span style="font-weight:400">as of {as_of}</span></th>' for _ in CW_ORDER + ["total"])
+    head2 = "".join(f'<th class="r">This week</th><th class="r">Cumulative</th>' for _ in CW_ORDER + ["total"])
     CW_CODE = {"water": "W2", "sanitation": "W3S", "hygiene promotion": "W5H"}
+
+    def cw_value(dp: pd.DataFrame, ind: str) -> float:
+        low = ind.lower()
+        code = next((v for k, v in CW_CODE.items() if k in low), None)
+        if code:
+            return indicator_value(dp, code)
+        if "capacity" in low:
+            tr = dp[dp["code"] == "OT1"]
+            return float((tr["people"].where(tr["people"] > 0, tr["girls"] + tr["boys"] + tr["women"] + tr["men"])).sum())
+        return 0.0
 
     def cw_remarks(ind: str) -> str:
         low = ind.lower()
@@ -544,17 +554,13 @@ if _cw_path.exists():
 
     body = ""
     for ind in cw["indicator"].drop_duplicates():
-        sub = cw[cw["indicator"] == ind].set_index("palika")
-        cells = ""
+        cells, tot_w, tot_c = "", 0.0, 0.0
         for p in CW_ORDER:
-            r = sub.loc[p] if p in sub.index else None
-            tw = _n(r["this_week"]) if r is not None else "–"
-            cu = _n(r["cumulative"]) if r is not None else "–"
-            ve = r["verification"] if r is not None else ""
-            ve_html = f'<div class="ver">{ve}</div>' if ve else ""
-            cells += f'<td class="r">{tw}</td><td class="r big">{cu}{ve_html}</td>'
-        tot_w = sub["this_week"].sum(min_count=1)
-        tot_c = sub["cumulative"].sum(min_count=1)
+            dp = df[df["palika"] == p]
+            tw, cu = cw_value(dp[in_week[dp.index]], ind), cw_value(dp, ind)
+            tot_w += tw
+            tot_c += cu
+            cells += f'<td class="r">{_n(tw)}</td><td class="r big">{_n(cu)}<div class="ver">5W</div></td>'
         cells += f'<td class="r tot">{_n(tot_w)}</td><td class="r big tot">{_n(tot_c)}</td>'
         body += f'<tr><td class="ind-n" rowspan="2">{ind}</td>{cells}</tr>'
         body += f'<tr><td class="cw-rem" colspan="{2 * len(CW_ORDER) + 2}"><span class="rem-l">Remarks – what the 5W shows:</span> {cw_remarks(ind)}</td></tr>'
@@ -575,9 +581,9 @@ if _cw_path.exists():
 </style>""", unsafe_allow_html=True)
     st.markdown(f'<div class="cw-wrap"><table class="cw"><tr><th rowspan="2">Indicator</th>{head1}</tr><tr>{head2}</tr>{body}</table></div>',
                 unsafe_allow_html=True)
-    st.caption(f"{cwi.get('source', 'As reported by the partner')} · figures as submitted, as of {as_of}. "
-               "“–” = not reported. Remarks show what the 5W sheet records for each Palika (same counting rules as the table above), "
-               "so you can see where the reported figures and the 5W differ.")
+    st.caption(f"Means of verification: 5W Data Entry sheet. All numbers are calculated from the 5W with the same counting rules as the table above, "
+               f"so the Rasuwa totals match it. This week = {wk_start:%d %b} – {wk_end:%d %b}; cumulative = all 5W entries. "
+               "Remarks show which activities make up each Palika's number.")
     st.write("")
 
 if len(manual_t):
