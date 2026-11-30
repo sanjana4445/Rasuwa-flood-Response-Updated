@@ -360,6 +360,51 @@ def indicator_value(d: pd.DataFrame, code: str) -> float:
     return float(ev.sum())
 
 
+SHORT = {
+    "Water-quality monitoring": "Water-quality testing (E. coli not found)", "Water treatment": "Chlorination",
+    "Water supply system/source": "Water supply repair/works", "Community water storage": "Community tanks",
+    "Emergency water provision": "Emergency water", "Emergency sanitation": "Temporary toilets",
+    "Sanitation facility": "Sanitation facilities", "Handwashing facility": "Handwashing stations",
+    "Bathing facility": "Bathing spaces", "Hygiene supplies - Standard hygiene kit": "Hygiene kits",
+    "Hygiene supplies - MHM / dignity kit": "MHM / dignity kits", "Hygiene supplies": "Other hygiene items",
+    "Hygiene promotion": "Hygiene sessions", "WASH communication materials": "IEC materials",
+    "Household water storage": "Buckets / jerrycans", "Household water treatment": "Piyush / filters",
+}
+
+
+def short_name(a: str) -> str:
+    for k in sorted(SHORT, key=len, reverse=True):
+        if str(a).startswith(k):
+            return SHORT[k]
+    return str(a).split(" - ")[0]
+
+
+def indicator_breakdown(d: pd.DataFrame, code: str) -> list:
+    """[(label, people)] of what each activity adds, with each group of same people credited once."""
+    r = indicator_rows(d, code).copy()
+    if r.empty:
+        return []
+    r["_v"] = people_for(r, code)
+    r["_loc"] = r["location"].str.lower().str.replace(r"[^a-z0-9]", "", regex=True)
+    r = r.sort_values("_v", ascending=False)
+    r = r[~r.duplicated(["palika", "ward", "_loc", "start_raw", "people"], keep="first")]
+    r["_lab"] = r["activity"].map(short_name)
+    out = r.groupby("_lab")["_v"].sum()
+    return [(k, v) for k, v in out.sort_values(ascending=False).items() if v > 0]
+
+
+def remarks_html(d: pd.DataFrame, code: str) -> str:
+    parts = [f"{lab} <b>{v:,.0f}</b>" for lab, v in indicator_breakdown(d, code)]
+    txt = " + ".join(parts) if parts else "Nothing recorded yet"
+    if code == "W2":
+        held = d[d["code"].str.startswith("EW6") & ~d["water_ok"]]["people"].sum()
+        if held:
+            txt += f'<br><span class="held">Not counted: {held:,.0f} at sites where E. coli was found (until chlorinated)</span>'
+    if code == "W3M":
+        txt += '<br><span class="held">Women only</span>'
+    return txt
+
+
 tg_path = Path(__file__).parent / "data" / "targets.csv"
 targets = pd.read_csv(tg_path) if tg_path.exists() else pd.DataFrame(columns=["code", "output", "indicator", "target", "how"])
 
@@ -426,9 +471,10 @@ for _, t in targets.iterrows():
         f'<td style="font-weight:600">{t["indicator"]}</td><td class="r">{int(t["target"]):,}</td>'
         f'<td class="r big">{cum:,.0f}</td><td class="r">{wkv:,.0f}</td>'
         f'<td><div class="bar"><div style="width:{min(pct, 100):.0f}%;background:{bar_c}"></div>{mark}</div>'
-        f'<div class="pct">{pct:.0f}%</div></td></tr>')
+        f'<div class="pct">{pct:.0f}%</div></td><td class="rem">{remarks_html(df, t["code"])}</td></tr>')
     export.append({"Output": t["output"], "Indicator": t["indicator"], "Target": int(t["target"]),
-                   "Cumulative data": round(cum), week_label: round(wkv), "% of target": round(pct, 1)})
+                   "Cumulative data": round(cum), week_label: round(wkv), "% of target": round(pct, 1),
+                   "Remarks (what is counted)": " + ".join(f"{lab} {v:,.0f}" for lab, v in indicator_breakdown(df, t["code"]))})
 
 st.markdown("""
 <style>
@@ -448,11 +494,14 @@ st.markdown("""
  .time {margin-top:10px} .time-l {font-size:.85rem;color:#374151;margin-bottom:4px}
  .tbar {background:#E5E7EB;border-radius:6px;height:8px;overflow:hidden} .tbar div {height:100%;background:#C00000}
  .pct {font-size:.8rem;font-weight:700;margin-top:2px}
+ table.ind td.rem {font-size:.76rem;color:#374151;line-height:1.35;background:#ffffff99}
+ table.ind td.rem b {color:#1F3864}
+ table.ind .held {color:#B45309;font-size:.72rem}
  .ind-wrap {border-radius:10px;overflow-x:auto;border:1px solid #ddd}
 </style>""", unsafe_allow_html=True)
 st.markdown(
     '<div class="ind-wrap"><table class="ind"><tr><th>Output</th><th>Indicator</th><th class="r">Target</th>'
-    f'<th class="r">Cumulative data</th><th class="r">{week_label}</th><th style="min-width:120px">Progress</th></tr>'
+    f'<th class="r">Cumulative data</th><th class="r">This week<br><span style="font-weight:400;font-size:.8rem">{wk_start:%d %b} – {wk_end:%d %b}</span></th><th style="min-width:120px">Progress</th><th style="min-width:230px">Remarks – what is counted</th></tr>'
     + "".join(rows) + "</table></div>", unsafe_allow_html=True)
 
 if time_pct is not None:
