@@ -578,15 +578,15 @@ if _cw_path.exists():
  table.cw th {background:#4B3577;color:#fff;padding:6px 7px;font-size:.78rem;font-weight:700;border:1px solid #6b5a92;text-align:left}
  table.cw th.r {text-align:right} table.cw th.pal-h {text-align:center;background:#3B2A66}
  table.cw td {padding:8px;border:1px solid #E5E0EE;background:#F7E8EA;vertical-align:middle}
- table.cw td.r {text-align:right} table.cw td.big {font-weight:800;color:#1F3864}
- table.cw td.ind-n {font-weight:600;background:#F3EAF0;min-width:170px}
- table.cw .ver {font-size:.7rem;font-weight:400;color:#4B5563;text-align:right;margin-top:3px;line-height:1.25}
+ table.cw td.r {text-align:right;font-size:1.05rem;color:#4B5563} table.cw td.big {font-size:1.7rem;font-weight:800;color:#1F3864;line-height:1.1}
+ table.cw td.ind-n {font-weight:700;font-size:.95rem;background:#F3EAF0;min-width:170px}
+ table.cw .ver {font-size:.62rem;font-weight:400;color:#4B5563;text-align:right;margin-top:3px;line-height:1.25}
  table.cw .tot {background:#EDE7F6}
- table.cw td.cw-rem {font-size:.74rem;color:#374151;line-height:1.45;background:#FFFFFF;padding:6px 8px 9px 8px}
+ table.cw td.cw-rem {font-size:.66rem;color:#6B7280;line-height:1.35;background:#FFFFFF;padding:4px 7px 6px 7px}
  table.cw .rem-l {font-weight:700;color:#4B3577}
  table.cw td.cw-rem {vertical-align:top}
  table.cw .hold {color:#B91C1C}
- table.cw td.cw-rem b {color:#1F3864}
+ table.cw td.cw-rem b {color:#4B5563;font-weight:600}
  .cw-wrap {overflow-x:auto;border-radius:10px;border:1px solid #ddd}
 </style>""", unsafe_allow_html=True)
     st.markdown(f'<div class="cw-wrap"><table class="cw"><tr><th rowspan="2">Indicator</th>{head1}</tr><tr>{head2}</tr>{body}</table></div>',
