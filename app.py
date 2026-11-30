@@ -532,10 +532,11 @@ if _cw_path.exists():
             return float((tr["people"].where(tr["people"] > 0, tr["girls"] + tr["boys"] + tr["women"] + tr["men"])).sum())
         return 0.0
 
-    def cw_remarks(ind: str) -> str:
+    def cw_remarks(ind: str) -> list:
+        """One remark per Palika (same order as CW_ORDER), plus one for the Rasuwa total."""
         low = ind.lower()
         code = next((v for k, v in CW_CODE.items() if k in low), None)
-        lines = []
+        cells = []
         for p in CW_ORDER:
             dp = df[df["palika"] == p]
             if code:
@@ -548,9 +549,13 @@ if _cw_path.exists():
                 tot = n
             else:
                 parts, tot = [], 0
-            if parts:
-                lines.append(f"<b>{p}</b> ({tot:,.0f}): " + " + ".join(parts))
-        return " &nbsp;·&nbsp; ".join(lines) if lines else "Nothing in the 5W yet"
+            txt = f"<b>{p} = {tot:,.0f}</b><br>" + (" + ".join(parts) if parts else "Nothing in the 5W yet")
+            if code == "W2":
+                held = dp[~dp["water_ok"]]["people"].sum()
+                if held:
+                    txt += f'<br><span class="hold">E. coli found: {held:,.0f} people not counted until chlorinated</span>'
+            cells.append(txt)
+        return cells
 
     body = ""
     for ind in cw["indicator"].drop_duplicates():
@@ -563,7 +568,10 @@ if _cw_path.exists():
             cells += f'<td class="r">{_n(tw)}</td><td class="r big">{_n(cu)}<div class="ver">5W</div></td>'
         cells += f'<td class="r tot">{_n(tot_w)}</td><td class="r big tot">{_n(tot_c)}</td>'
         body += f'<tr><td class="ind-n" rowspan="2">{ind}</td>{cells}</tr>'
-        body += f'<tr><td class="cw-rem" colspan="{2 * len(CW_ORDER) + 2}"><span class="rem-l">Remarks – what the 5W shows:</span> {cw_remarks(ind)}</td></tr>'
+        rem = cw_remarks(ind)
+        totals = " + ".join(f"{p} {cw_value(df[df['palika'] == p], ind):,.0f}" for p in CW_ORDER)
+        body += ("<tr>" + "".join(f'<td class="cw-rem" colspan="2">{r}</td>' for r in rem)
+                 + f'<td class="cw-rem tot" colspan="2"><b>Rasuwa = {tot_c:,.0f}</b><br>{totals}</td></tr>')
     st.markdown(f"#### {cwi.get('title', 'Weekly WASH Result Update')}")
     st.markdown("""<style>
  table.cw {width:100%;border-collapse:collapse;font-size:.86rem}
@@ -576,6 +584,8 @@ if _cw_path.exists():
  table.cw .tot {background:#EDE7F6}
  table.cw td.cw-rem {font-size:.74rem;color:#374151;line-height:1.45;background:#FFFFFF;padding:6px 8px 9px 8px}
  table.cw .rem-l {font-weight:700;color:#4B3577}
+ table.cw td.cw-rem {vertical-align:top}
+ table.cw .hold {color:#B91C1C}
  table.cw td.cw-rem b {color:#1F3864}
  .cw-wrap {overflow-x:auto;border-radius:10px;border:1px solid #ddd}
 </style>""", unsafe_allow_html=True)
@@ -583,7 +593,7 @@ if _cw_path.exists():
                 unsafe_allow_html=True)
     st.caption(f"Means of verification: 5W Data Entry sheet. All numbers are calculated from the 5W with the same counting rules as the table above, "
                f"so the Rasuwa totals match it. This week = {wk_start:%d %b} – {wk_end:%d %b}; cumulative = all 5W entries. "
-               "Remarks show which activities make up each Palika's number.")
+               "The row under each indicator shows, Palika by Palika, which activities make up that number.")
     st.write("")
 
 if len(manual_t):
