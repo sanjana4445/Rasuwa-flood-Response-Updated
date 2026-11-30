@@ -520,6 +520,28 @@ if _cw_path.exists():
     CW_ORDER = ["Gosaikunda", "Aamachhodingmo", "Kalika", "Uttargaya"]   # same order as the weekly update sheet
     head1 = "".join(f'<th colspan="2" class="pal-h">{p} RM</th>' for p in CW_ORDER) + '<th colspan="2" class="pal-h tot">Rasuwa total</th>'
     head2 = "".join(f'<th class="r">This week</th><th class="r">Cumulative<br><span style="font-weight:400">as of {as_of}</span></th>' for _ in CW_ORDER + ["total"])
+    CW_CODE = {"water": "W2", "sanitation": "W3S", "hygiene promotion": "W5H"}
+
+    def cw_remarks(ind: str) -> str:
+        low = ind.lower()
+        code = next((v for k, v in CW_CODE.items() if k in low), None)
+        lines = []
+        for p in CW_ORDER:
+            dp = df[df["palika"] == p]
+            if code:
+                parts = [f"{lab} <b>{v:,.0f}</b>" for lab, v in indicator_breakdown(dp, code)]
+                tot = indicator_value(dp, code)
+            elif "capacity" in low:
+                tr = dp[dp["code"] == "OT1"]
+                n = (tr["people"].where(tr["people"] > 0, tr["girls"] + tr["boys"] + tr["women"] + tr["men"])).sum()
+                parts = [f"Training / orientation <b>{n:,.0f}</b>"] if n else []
+                tot = n
+            else:
+                parts, tot = [], 0
+            if parts:
+                lines.append(f"<b>{p}</b> ({tot:,.0f}): " + " + ".join(parts))
+        return " &nbsp;·&nbsp; ".join(lines) if lines else "Nothing in the 5W yet"
+
     body = ""
     for ind in cw["indicator"].drop_duplicates():
         sub = cw[cw["indicator"] == ind].set_index("palika")
@@ -534,7 +556,8 @@ if _cw_path.exists():
         tot_w = sub["this_week"].sum(min_count=1)
         tot_c = sub["cumulative"].sum(min_count=1)
         cells += f'<td class="r tot">{_n(tot_w)}</td><td class="r big tot">{_n(tot_c)}</td>'
-        body += f'<tr><td class="ind-n">{ind}</td>{cells}</tr>'
+        body += f'<tr><td class="ind-n" rowspan="2">{ind}</td>{cells}</tr>'
+        body += f'<tr><td class="cw-rem" colspan="{2 * len(CW_ORDER) + 2}"><span class="rem-l">Remarks – what the 5W shows:</span> {cw_remarks(ind)}</td></tr>'
     st.markdown(f"#### {cwi.get('title', 'Weekly WASH Result Update')}")
     st.markdown("""<style>
  table.cw {width:100%;border-collapse:collapse;font-size:.86rem}
@@ -545,12 +568,16 @@ if _cw_path.exists():
  table.cw td.ind-n {font-weight:600;background:#F3EAF0;min-width:170px}
  table.cw .ver {font-size:.7rem;font-weight:400;color:#4B5563;text-align:right;margin-top:3px;line-height:1.25}
  table.cw .tot {background:#EDE7F6}
+ table.cw td.cw-rem {font-size:.74rem;color:#374151;line-height:1.45;background:#FFFFFF;padding:6px 8px 9px 8px}
+ table.cw .rem-l {font-weight:700;color:#4B3577}
+ table.cw td.cw-rem b {color:#1F3864}
  .cw-wrap {overflow-x:auto;border-radius:10px;border:1px solid #ddd}
 </style>""", unsafe_allow_html=True)
     st.markdown(f'<div class="cw-wrap"><table class="cw"><tr><th rowspan="2">Indicator</th>{head1}</tr><tr>{head2}</tr>{body}</table></div>',
                 unsafe_allow_html=True)
     st.caption(f"{cwi.get('source', 'As reported by the partner')} · figures as submitted, as of {as_of}. "
-               "“–” = not reported. The table above is calculated from the 5W sheet, so small differences between the two are possible.")
+               "“–” = not reported. Remarks show what the 5W sheet records for each Palika (same counting rules as the table above), "
+               "so you can see where the reported figures and the 5W differ.")
     st.write("")
 
 if len(manual_t):
