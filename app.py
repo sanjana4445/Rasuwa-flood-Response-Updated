@@ -457,6 +457,53 @@ st.markdown(
 
 if time_pct is not None:
     st.caption(f"The red line in each bar marks time elapsed ({time_pct:.0f}% of the project period): bars to the right of it are ahead of schedule.")
+# ---- Weekly cluster update table (as reported by the partner)
+_cw_path = Path(__file__).parent / "data" / "cluster_weekly.csv"
+_cwi_path = Path(__file__).parent / "data" / "cluster_weekly_info.json"
+if _cw_path.exists():
+    cw = pd.read_csv(_cw_path, dtype={"verification": str}).fillna({"verification": ""})
+    cwi = _json.loads(_cwi_path.read_text()) if _cwi_path.exists() else {}
+    as_of = cwi.get("as_of", "")
+
+    def _n(v):
+        return "–" if pd.isna(v) else f"{float(v):,.0f}"
+
+    CW_ORDER = ["Gosaikunda", "Aamachhodingmo", "Kalika", "Uttargaya"]   # same order as the weekly update sheet
+    head1 = "".join(f'<th colspan="2" class="pal-h">{p} RM</th>' for p in CW_ORDER) + '<th colspan="2" class="pal-h tot">Rasuwa total</th>'
+    head2 = "".join(f'<th class="r">This week</th><th class="r">Cumulative<br><span style="font-weight:400">as of {as_of}</span></th>' for _ in CW_ORDER + ["total"])
+    body = ""
+    for ind in cw["indicator"].drop_duplicates():
+        sub = cw[cw["indicator"] == ind].set_index("palika")
+        cells = ""
+        for p in CW_ORDER:
+            r = sub.loc[p] if p in sub.index else None
+            tw = _n(r["this_week"]) if r is not None else "–"
+            cu = _n(r["cumulative"]) if r is not None else "–"
+            ve = r["verification"] if r is not None else ""
+            ve_html = f'<div class="ver">{ve}</div>' if ve else ""
+            cells += f'<td class="r">{tw}</td><td class="r big">{cu}{ve_html}</td>'
+        tot_w = sub["this_week"].sum(min_count=1)
+        tot_c = sub["cumulative"].sum(min_count=1)
+        cells += f'<td class="r tot">{_n(tot_w)}</td><td class="r big tot">{_n(tot_c)}</td>'
+        body += f'<tr><td class="ind-n">{ind}</td>{cells}</tr>'
+    st.markdown(f"#### {cwi.get('title', 'Weekly WASH Result Update')}")
+    st.markdown("""<style>
+ table.cw {width:100%;border-collapse:collapse;font-size:.86rem}
+ table.cw th {background:#4B3577;color:#fff;padding:6px 7px;font-size:.78rem;font-weight:700;border:1px solid #6b5a92;text-align:left}
+ table.cw th.r {text-align:right} table.cw th.pal-h {text-align:center;background:#3B2A66}
+ table.cw td {padding:8px;border:1px solid #E5E0EE;background:#F7E8EA;vertical-align:middle}
+ table.cw td.r {text-align:right} table.cw td.big {font-weight:800;color:#1F3864}
+ table.cw td.ind-n {font-weight:600;background:#F3EAF0;min-width:170px}
+ table.cw .ver {font-size:.7rem;font-weight:400;color:#4B5563;text-align:right;margin-top:3px;line-height:1.25}
+ table.cw .tot {background:#EDE7F6}
+ .cw-wrap {overflow-x:auto;border-radius:10px;border:1px solid #ddd}
+</style>""", unsafe_allow_html=True)
+    st.markdown(f'<div class="cw-wrap"><table class="cw"><tr><th rowspan="2">Indicator</th>{head1}</tr><tr>{head2}</tr>{body}</table></div>',
+                unsafe_allow_html=True)
+    st.caption(f"{cwi.get('source', 'As reported by the partner')} · figures as submitted, as of {as_of}. "
+               "“–” = not reported. The table above is calculated from the 5W sheet, so small differences between the two are possible.")
+    st.write("")
+
 if len(manual_t):
     st.markdown("**Other PD indicators** (reported by the partner – not in the 5W sheet)")
     mt = manual_t.copy()

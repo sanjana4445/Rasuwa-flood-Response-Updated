@@ -11,6 +11,7 @@ Streamlit dashboard that tracks **weekly WASH progress against targets** and **p
 | `data/targets.csv` | PD indicator targets (W1–W6), how each is calculated; partner-reported ones have an `achieved_manual` column |
 | `data/project_info.json` | Project facts from the PD (title, partner, period, Palikas, objective, approach) |
 | `data/pd_activities.csv` | PD workplan activities with planned quantities |
+| `data/cluster_weekly.csv` + `data/cluster_weekly_info.json` | Weekly WASH Result Update (Bhotekoshi Floods) by Palika, as submitted – edit these to update that table |
 | `data/indicator_reference.csv` | Nepal WASH Activity & Indicator Reference (25 Sep 2026): codes, standard indicators, units |
 | `requirements.txt` | Python packages |
 | `.streamlit/config.toml` | Theme |
