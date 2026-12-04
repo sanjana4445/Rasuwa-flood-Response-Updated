@@ -325,16 +325,16 @@ def indicator_rows(d: pd.DataFrame, code: str) -> pd.DataFrame:
     if code == "W2":            # Water area (EW1-EW6, WR1-WR3) – but NOT household supplies:
         # buckets/jerrycans (EW4) and Piyush/filters (EW3) count only under WASH supplies (W5)
         return d[(g == "Water") & ~c.str.startswith(("EW3", "EW4"))]
-    if code == "W3S":           # Sanitation area: ES1-ES5, EN1-EN3
-        return d[g == "Sanitation"]
+    if code == "W3S":           # toilets, latrines, handwashing, bathing (ES1-ES5); environmental cleaning (EN) reported separately
+        return d[c.str.startswith("ES")]
     if code == "W3M":           # hygiene promotion (HP1) + hygiene kits / MHM kits (HS1.1, HS1.2)
         return d[c.str.startswith("HP1") | c.isin(["HS1.1", "HS1.2"])]
-    if code == "W4":            # children reached through any activity (excl. Other WASH)
-        return d[c != "OT1"]
+    if code == "W4":            # children through sanitation & hygiene (schools, CFS, kits, sessions) – not water-scheme populations
+        return d[(g != "Water") & (c != "OT1")]
     if code == "W5H":           # Hygiene area (HS, HP) + household water treatment (EW3, Piyush/filters)
         return d[(g == "Hygiene") | c.str.startswith("EW3")]
-    if code == "W5S":           # supplies: hygiene supplies (HS1) + household water treatment (EW3) + storage (EW4)
-        return d[c.str.startswith(("HS1", "EW3", "EW4"))]
+    if code == "W5S":           # supplies: hygiene supplies (HS1) + household water treatment (EW3); buckets (EW4) not added (4 Dec 2026)
+        return d[c.str.startswith(("HS1", "EW3"))]
     return d.iloc[0:0]
 
 
@@ -342,9 +342,9 @@ def people_for(d: pd.DataFrame, code: str) -> pd.Series:
     """Number counted per row for this indicator."""
     if code == "W3M":
         # MHM = women only (agreed 30 Nov 2026): e.g. 500 hygiene kits with 200 women -> 200 for MHM
-        return d["women"].clip(upper=d["people"].where(d["people"] > 0, d["women"]))
+        return d["women"].clip(upper=d["people"]).where(d["people"] > 0, 0)   # total reached 0 -> not counted
     if code == "W4":
-        return (d["girls"] + d["boys"]).clip(upper=d["people"].where(d["people"] > 0, d["girls"] + d["boys"]))
+        return (d["girls"] + d["boys"]).clip(upper=d["people"]).where(d["people"] > 0, 0)
     return d["people"]
 
 
@@ -447,10 +447,39 @@ if PI:
 else:
     time_pct = None
 
-wk = st.date_input("Reporting week (by activity start date)", value=default_week, format="DD/MM/YYYY")
-wk_start, wk_end = (wk if isinstance(wk, (list, tuple)) and len(wk) == 2 else default_week)
-in_week = df["start"].between(pd.Timestamp(wk_start), pd.Timestamp(wk_end))
+# --- last weekly report: copy of the 5W as it was when the last weekly update was sent
+LR_PATH = Path(__file__).parent / "data" / "rasuwa_5w_last_report.xlsx"
+LR_DATE_PATH = Path(__file__).parent / "data" / "last_report_date.txt"
+df_last = None
+if LR_PATH.exists() and up is None:
+    _l = load(LR_PATH.read_bytes())
+    _l = _l[_l["status"].isin(sel_status)]
+    df_last = _l[~_l["repeat"]] if drop_rep else _l
+last_report_date = pd.Timestamp(LR_DATE_PATH.read_text().strip()).date() if LR_DATE_PATH.exists() else default_week[0]
+modes = ["New since last report", "By activity start date"] if df_last is not None else ["By activity start date"]
+mode = st.radio("How to count *This week*", modes, horizontal=True,
+                help="New since last report = cumulative now minus cumulative in the 5W copy saved at the last weekly report "
+                     f"({last_report_date:%d %b}), so activities done earlier but entered this week are included. "
+                     "By activity start date = only activities that started inside the chosen dates.")
+since_last = mode.startswith("New")
+if since_last:
+    wk_start, wk_end = last_report_date, today
+    in_week = pd.Series(False, index=df.index)
+else:
+    wk = st.date_input("Reporting week (by activity start date)", value=default_week, format="DD/MM/YYYY")
+    wk_start, wk_end = (wk if isinstance(wk, (list, tuple)) and len(wk) == 2 else default_week)
+    in_week = df["start"].between(pd.Timestamp(wk_start), pd.Timestamp(wk_end))
 week_label = f"This week ({wk_start:%d %b} – {wk_end:%d %b})"
+
+
+def week_value(code: str, palika=None, fn=None) -> float:
+    """This-week figure: new since last report (cumulative now minus then) or by activity start date."""
+    fn = fn or indicator_value
+    d = df if palika is None else df[df["palika"] == palika]
+    if since_last:
+        b = df_last if palika is None else df_last[df_last["palika"] == palika]
+        return max(fn(d, code) - fn(b, code), 0.0)
+    return fn(d[in_week[d.index]], code)
 
 OUT_COLORS = {"W2": ("#E4E0F0", "#1F6E9C"), "W3S": ("#E9E9E9", "#9C6B00"), "W3M": ("#E9E9E9", "#9C6B00"),
               "W4": ("#CFE8F3", "#6B3FA0"), "W5H": ("#D5EEDD", "#2E7D4F"), "W5S": ("#D5EEDD", "#2E7D4F")}
@@ -462,7 +491,7 @@ mark = f'<div class="mark" style="left:{time_pct:.0f}%" title="Time elapsed"></d
 rows, export = [], []
 for _, t in targets.iterrows():
     cum = indicator_value(df, t["code"])
-    wkv = indicator_value(df[in_week], t["code"])
+    wkv = week_value(t["code"])
     pct = cum / t["target"] * 100 if t["target"] else 0
     bg, fg = OUT_COLORS.get(t["code"], ("#F3F4F6", "#1F3864"))
     bar_c = "#2CA02C" if pct >= 100 else ("#1B7A8C" if pct >= 50 else "#F2B705")
@@ -562,7 +591,7 @@ if _cw_path.exists():
         cells, tot_w, tot_c = "", 0.0, 0.0
         for p in CW_ORDER:
             dp = df[df["palika"] == p]
-            tw, cu = cw_value(dp[in_week[dp.index]], ind), cw_value(dp, ind)
+            tw, cu = week_value(ind, p, cw_value), cw_value(dp, ind)
             tot_w += tw
             tot_c += cu
             cells += f'<td class="r">{_n(tw)}</td><td class="r big">{_n(cu)}<div class="ver">5W</div></td>'
@@ -592,7 +621,8 @@ if _cw_path.exists():
     st.markdown(f'<div class="cw-wrap"><table class="cw"><tr><th rowspan="2">Indicator</th>{head1}</tr><tr>{head2}</tr>{body}</table></div>',
                 unsafe_allow_html=True)
     st.caption(f"Means of verification: 5W Data Entry sheet. All numbers are calculated from the 5W with the same counting rules as the table above, "
-               f"so the Rasuwa totals match it. This week = {wk_start:%d %b} – {wk_end:%d %b}; cumulative = all 5W entries. "
+               f"so the Rasuwa totals match it. This week = {wk_start:%d %b} – {wk_end:%d %b}"
+               f"{' (new or updated since the last weekly report)' if since_last else ' (by activity start date)'}; cumulative = all 5W entries. "
                "The row under each indicator shows, Palika by Palika, which activities make up that number.")
     st.write("")
 
