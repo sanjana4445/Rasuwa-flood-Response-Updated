@@ -1,10 +1,10 @@
 code,output,indicator,target,how,source,achieved_manual
 W2,W2 Water Supply,People with water access,8000,"Water area (EW1–EW2, EW5–EW6, WR1–WR3): tanks, water trucking, mobile treatment, chlorination, water supply repair and water-quality testing. Buckets, jerrycans, Piyush and filters are NOT counted here – they count under WASH supplies. Water-quality testing counts only where E. coli was not found, or the site has been chlorinated since",5W,
-W3S,W3 Sanitation,People with sanitation access,10600,"Sanitation area (ES1–ES5, EN1–EN3): toilets, latrines, handwashing, bathing, desludging, solid waste, drainage, vector control",5W,
+W3S,W3 Sanitation,People with sanitation access,10600,"Toilets, latrines, handwashing and bathing (ES1–ES5); the same people at the same site counted once. Environmental cleaning / disinfection (EN) is not counted here",5W,
 W3M,W3 Sanitation,Women and girls reached with MHM,2120,"Women only (not men, boys or girls) from hygiene promotion (HP1) and hygiene / MHM kit distribution (HS1.1, HS1.2) – each woman counted once. Example: 500 hygiene kits given to 500 people of whom 200 are women = 200 for MHM",5W,
-W4,W4 WASH in Schools/TLC,Children with WASH in schools/TLC/HCFs,4250,All children (girls + boys) reached through CFS and other activities,5W,
+W4,W4 WASH in Schools/TLC,Children with WASH in schools/TLC/HCFs,4250,"Children (girls + boys) reached through sanitation and hygiene activities – CFS/school toilets and handwashing, hygiene kits, hygiene sessions. Children in water-scheme populations are not counted",5W,
 W5H,W5 Hygiene,Hygiene promotion reach,10600,"Hygiene sessions (HP1), IEC materials (HP2), hygiene kit and Piyush / filter distributions (promotion is done during distribution) – each person counted once",5W,
-W5S,W5 Hygiene,People reached with WASH supplies,4250,"Hygiene supplies HS1 + Piyush / filters EW3 + buckets / jerrycans EW4. A person who received a kit, a bucket and Piyush is counted once. Example: 500 hygiene kits = 500 people",5W,
+W5S,W5 Hygiene,People reached with WASH supplies,4250,"Hygiene supplies HS1 + Piyush / filters EW3. Buckets / jerrycans (EW4) go to the same families as the hygiene kits, so they are not added. Example: 500 hygiene kits = 500 people",5W,
 W1C,W1 Leadership & coordination,Cluster coordination meetings at district and Palika level,4,Reported by the partner (not in the 5W sheet),manual,
 W1F,W1 Leadership & coordination,Field missions for need and damage assessment,4,Reported by the partner (not in the 5W sheet),manual,
 W5F,W5 Hygiene,Community feedback and accountability mechanisms at holding / community centres,5,Reported by the partner (not in the 5W sheet),manual,
