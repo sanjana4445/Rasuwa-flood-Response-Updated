@@ -97,7 +97,7 @@ def _find_cols(header):
 
 def parse_date(v):
     """Dates in the 5W sheet come as real dates or typed text like 23/11/2026 or 13.09.2026."""
-    if v is None or (isinstance(v, float) and pd.isna(v)):
+    if v is None or v is pd.NaT or (isinstance(v, float) and pd.isna(v)):
         return pd.NaT
     if isinstance(v, (pd.Timestamp,)) or hasattr(v, "year"):
         return pd.Timestamp(v).normalize()
@@ -198,6 +198,15 @@ def load(file_bytes: bytes) -> pd.DataFrame:
         site = site_words(r["location"])
         if any(site & (site_words(x["location"]) | site_words(x["description"])) for _, x in same.iterrows()):
             df.at[i, "chlorinated"] = True
+    # sites the partner confirmed were chlorinated under a differently named chlorination entry (data/chlorination_links.csv)
+    _lk = Path(__file__).parent / "data" / "chlorination_links.csv"
+    if _lk.exists():
+        for _, l in pd.read_csv(_lk, dtype=str).fillna("").iterrows():
+            hit = (is_test & (df["ecoli"] == "found") & (df["palika"] == l["palika"])
+                   & df["location"].astype(str).str.lower().str.contains(l["test_site"].lower(), regex=False))
+            if (chl["location"].astype(str).str.lower().str.contains(l["chlorination_site"].lower(), regex=False)
+                    & (chl["palika"] == l["palika"])).any():
+                df.loc[hit, "chlorinated"] = True
     df["water_ok"] = ~is_test | (df["ecoli"] == "absent") | df["chlorinated"]
 
     # --- data quality notes
@@ -324,7 +333,8 @@ def indicator_rows(d: pd.DataFrame, code: str) -> pd.DataFrame:
     c, g = d["code"], d["group"]
     if code == "W2":            # Water area (EW1-EW6, WR1-WR3) – but NOT household supplies:
         # buckets/jerrycans (EW4) and Piyush/filters (EW3) count only under WASH supplies (W5)
-        return d[(g == "Water") & ~c.str.startswith(("EW3", "EW4"))]
+        # a tested site that was later chlorinated is counted through the chlorination entry only (same people, 11 Dec 2026)
+        return d[(g == "Water") & ~c.str.startswith(("EW3", "EW4")) & ~(c.str.startswith("EW6") & d["chlorinated"])]
     if code == "W3S":           # toilets, latrines, handwashing, bathing (ES1-ES5); environmental cleaning (EN) reported separately
         return d[c.str.startswith("ES")]
     if code == "W3M":           # hygiene promotion (HP1) + hygiene kits / MHM kits (HS1.1, HS1.2)
