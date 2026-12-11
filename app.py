@@ -181,6 +181,16 @@ def load(file_bytes: bytes) -> pd.DataFrame:
         lambda s: s.str.lower().str.replace(r"[^a-z]", "", regex=True).iloc[0])
     different_site = (loc_norm != "") & (first_loc != "") & (loc_norm != first_loc)
     df["repeat"] = dup & ~different_site
+    # entries the partner confirmed are separate activities even though they look identical (data/confirmed_not_repeats.csv)
+    _nr = Path(__file__).parent / "data" / "confirmed_not_repeats.csv"
+    if _nr.exists():
+        for _, c in pd.read_csv(_nr, dtype=str).fillna("").iterrows():
+            ok = ((df["palika"] == c["palika"]) & (df["code"] == c["code"])
+                  & (df["people"] == float(c["people"])) & (df["_start"].str[:10] == c["start"]))
+            df.loc[ok, "repeat"] = False
+            # give each confirmed copy its own site key so it is counted as a separate place
+            extra = df.index[ok][1:]
+            df.loc[extra, "location"] = df.loc[extra, "location"] + " (separate site, row " + df.loc[extra, "sheet_row"].astype(str) + ")"
     first_row = df.groupby(key + ["_desc", "_start"])["sheet_row"].transform("first")
     df["repeat_of"] = first_row.where(df["repeat"])
 
